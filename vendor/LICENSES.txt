@@ -1,0 +1,4 @@
+OpenCV.js (@techstark/opencv-js 5.0.0) - Apache License 2.0 - https://opencv.org
+pdf.js (pdfjs-dist 4) - Apache License 2.0 - https://mozilla.github.io/pdf.js/
+fflate - MIT License - https://github.com/101arrowz/fflate
+Airport data: OurAirports - public domain - https://ourairports.com/data/

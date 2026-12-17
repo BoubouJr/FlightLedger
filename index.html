@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f1c2e">
+<title>FlightLedger</title>
+<meta name="description" content="Your pilot logbook on your iPhone: scan the pages, track your FAA progress and what your training costs.">
+<link rel="stylesheet" href="css/app.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FlightLedger">
+<link rel="icon" href="icons/icon-192.png">
+</head>
+<body>
+<div class="demobar" id="demoBar" hidden>
+  <span><b>Demo</b> · a fictional student. Your own data is not touched.</span>
+  <button class="chip small" id="leaveDemo">Leave demo</button>
+</div>
+<header class="appbar">
+  <button class="cover" id="coverBtn" title="Logbook cover photo">
+    <img id="coverImg" alt="">
+    <span id="coverPh">✈︎</span>
+  </button>
+  <button class="bookname" id="bookBtn">
+    <span id="bookName">Logbook</span>
+    <small id="bookMeta"></small>
+  </button>
+  <button class="iconbtn gear" id="reduceBtn" title="Reduce flags and settings">⚙︎</button>
+  <button class="iconbtn plus" id="newBookBtn" title="I changed logbook - start a new one">+</button>
+</header>
+
+<nav class="toolbar">
+  <button class="chip primary big" id="scanBtn">📷 Scan a page</button>
+  <span class="flagpill" id="flagPill" hidden></span>
+</nav>
+
+<section id="bookTab" class="tab" hidden>
+  <div class="stage" id="stage">
+    <div class="bookwrap" id="bookWrap"><div class="book3d" id="book3d"></div></div>
+  </div>
+  <div class="bookctl" id="bookCtl"></div>
+</section>
+
+<section id="progressTab" class="tab" hidden>
+  <div class="stats" id="progress"></div>
+</section>
+
+<section id="moneyTab" class="tab" hidden>
+  <div class="stats" id="money"></div>
+</section>
+
+<section id="statsTab" class="tab" hidden>
+  <div class="stats" id="stats"></div>
+</section>
+
+<main id="main" class="tab">
+  <section class="empty" id="empty" hidden>
+    <div class="emptycard">
+      <h2>Your logbook, your checkrides, your money</h2>
+      <p class="lead">Scan your paper logbook. FlightLedger shows how close you are to your Private, Instrument and Commercial requirements, and what your flying really costs.</p>
+      <button class="chip primary big" id="scanBtn2">📷 Scan your first page</button>
+      <p><button class="linkbtn" id="importBtn2">or import a PDF of several pages</button></p>
+      <div class="demotry" id="demoTry">
+        <p>Just looking? Open a sample student's logbook.</p>
+        <button class="chip" id="demoBtn">✈︎ Try the demo logbook</button>
+      </div>
+      <p class="how">Photograph both facing pages in one picture, or scan them with the iPhone scanner (Notes or Files) and import the PDF. Your pages are read and kept on this device only.</p>
+    </div>
+  </section>
+
+  <section id="bookView" hidden>
+    <div class="pager">
+      <button class="iconbtn" id="prevBtn">‹</button>
+      <div class="pageinfo"><b id="pageNo">Page 1</b> <span id="pageOf"></span> <span class="pflags" id="pageFlags"></span></div>
+      <button class="iconbtn" id="nextBtn">›</button>
+    </div>
+    <div class="sidetabs" id="sideTabs">
+      <button data-side="left" class="on">Left page</button>
+      <button data-side="right">Right page</button>
+      <button data-side="both">Both</button>
+    </div>
+    <div class="zoom">
+      <button class="chip ghost small" id="viewBtn" title="Compare with the original">Show original</button>
+      <span class="grow"></span>
+      <button class="iconbtn sm" id="zoomOut">−</button>
+      <button class="iconbtn sm" id="zoomIn">＋</button>
+    </div>
+    <div class="pagewarn" id="pageWarn" hidden></div>
+    <div class="spreadwrap" id="spreadWrap"><div class="spread" id="spread"></div></div>
+    <p class="legend"><span class="sw flag"></span> needs your input · tap any number to change it</p>
+  </section>
+</main>
+
+<!-- review bar: one page at a time -->
+<div class="reviewbar" id="reviewBar" hidden>
+  <div class="rbinfo">
+    <b id="rbTitle"></b>
+    <div class="rbprog"><div id="rbFill"></div></div>
+    <small id="rbSub"></small>
+  </div>
+  <div class="rbbtns">
+    <button class="iconbtn del" id="rbDelete" title="Delete this page">✕</button>
+    <button class="chip ghost" id="rbRetake">Retake</button>
+    <button class="chip ghost" id="rbReopen">Edit</button>
+    <button class="chip primary" id="rbMain">Validate page</button>
+  </div>
+</div>
+
+<!-- scanning: as few choices as possible -->
+<div class="sheet" id="scanSheet" hidden>
+  <div class="sheetcard">
+    <div class="sheethead">
+      <div><b id="ssTitle">Scan a page</b><div class="muted">Both facing pages together.</div></div>
+      <button class="iconbtn" data-close>✕</button>
+    </div>
+    <div class="scanerr" id="ssErr" hidden></div>
+    <button class="bigopt" id="ssScan">
+      <span class="bi">📄</span>
+      <span><b>iPhone scanner</b><br><small id="ssScanSub">Sharpest result: scan in Files, then pick it here.</small></span>
+    </button>
+    <button class="bigopt" id="ssCamera">
+      <span class="bi">📷</span>
+      <span><b>Take a photo</b><br><small>Book flat, both pages in the picture.</small></span>
+    </button>
+    <button class="linkbtn" id="ssFile">or choose a file</button>
+  </div>
+</div>
+
+<!-- how to use the iPhone's own scanner -->
+<div class="sheet" id="setupSheet" hidden>
+  <div class="sheetcard">
+    <div class="sheethead">
+      <div><b>Use the iPhone scanner</b><div class="muted">Sharpest pages: flat, straight, no shadows.</div></div>
+      <button class="iconbtn" data-close>✕</button>
+    </div>
+    <ol class="setup">
+      <li>Open the <b>Files</b> app, tap <b>⋯</b> (top right), then <b>Scan Documents</b>.</li>
+      <li>Hold the phone over the open book. Scan one spread or several in a row, then tap <b>Save</b>.</li>
+      <li>Come back here and tap <b>Choose the scan</b>, then <b>Browse</b> and pick it.</li>
+    </ol>
+    <p class="muted">Every spread in the scan becomes one page to check and validate. Choose <b>Color</b> or <b>Grayscale</b> in the scanner, not Black &amp; White.</p>
+    <div class="sheetfoot"><span class="grow"></span><button class="chip primary" id="setupDone">Choose the scan</button></div>
+  </div>
+</div>
+
+<nav class="tabbar" id="tabbar">
+  <button data-tab="book"><span class="ti">📖</span><span>Book</span></button>
+  <button data-tab="review"><span class="ti">✏️</span><span>Review</span><i class="badge" id="reviewBadge" hidden></i></button>
+  <button data-tab="progress"><span class="ti">🎯</span><span>Progress</span></button>
+  <button data-tab="money"><span class="ti">💰</span><span>Money</span></button>
+  <button data-tab="stats"><span class="ti">📊</span><span>Stats</span></button>
+</nav>
+
+<!-- prices: aircraft, instructor, budget -->
+<div class="sheet" id="profSheet" hidden>
+  <div class="sheetcard">
+    <div class="sheethead">
+      <div><b>Prices</b><div class="muted">The price in force on the day of each flight is used. When a price changes, add a new line from that date: older flights keep the old price.</div></div>
+      <button class="iconbtn" data-close>✕</button>
+    </div>
+    <div id="profBody"></div>
+    <div class="sheetfoot"><span class="grow"></span><button class="chip primary" id="profSave">Save</button></div>
+  </div>
+</div>
+
+<!-- one flight's cost -->
+<div class="sheet" id="fcSheet" hidden>
+  <div class="sheetcard">
+    <div class="sheethead">
+      <div><b id="fcTitle"></b><div class="muted" id="fcSub"></div></div>
+      <button class="iconbtn" data-close>✕</button>
+    </div>
+    <div id="fcBody"></div>
+    <div class="sheetfoot">
+      <button class="chip ghost" id="fcReset">Use the normal prices</button>
+      <span class="grow"></span>
+      <button class="chip primary" id="fcSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- an expense -->
+<div class="sheet" id="fileSheet" hidden>
+  <div class="sheetcard">
+    <div class="sheethead">
+      <div><b id="fsTitle">Your file is ready</b><div class="muted" id="fsNote"></div></div>
+      <button class="iconbtn" data-close>✕</button>
+    </div>
+    <div class="sheetfoot"><span class="grow"></span><button class="chip primary" id="fsSave">Save or send…</button></div>
+  </div>
+</div>
+<div class="sheet" id="expSheet" hidden>
+  <div class="sheetcard">
+    <div class="sheethead">
+      <div><b id="exTitle">Add an expense</b><div class="muted">Anything that isn't a flight: medical, written test, examiner, headset, apps…</div></div>
+      <button class="iconbtn" data-close>✕</button>
+    </div>
+    <div id="exBody"></div>
+    <div class="sheetfoot">
+      <button class="chip ghost danger" id="exDelete">Delete</button>
+      <span class="grow"></span>
+      <button class="chip primary" id="exSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- list of flights behind a statistic -->
+<div class="sheet" id="listSheet" hidden>
+  <div class="sheetcard">
+    <div class="sheethead"><div><b id="lsTitle"></b><div class="muted" id="lsSub"></div></div><button class="iconbtn" data-close>✕</button></div>
+    <div id="lsBody"></div>
+  </div>
+</div>
+
+<!-- review sheet -->
+<div class="sheet" id="cellSheet" hidden>
+  <div class="sheetcard">
+    <div class="sheethead">
+      <div><b id="csTitle"></b><div class="muted" id="csSub"></div></div>
+      <button class="iconbtn" data-close>✕</button>
+    </div>
+    <div class="crop" id="csCrop"></div>
+    <div class="reason" id="csReason"></div>
+    <div class="cands" id="csCands"></div>
+    <div class="editrow">
+      <input id="csInput" inputmode="decimal" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="empty">
+      <button class="chip primary" id="csSave">Confirm</button>
+    </div>
+    <div class="suggest" id="csSuggest"></div>
+    <div class="sheetfoot">
+      <button class="chip ghost" id="csClear">Leave empty</button>
+      <span class="grow"></span>
+      <button class="chip" id="csNext">Next flag ›</button>
+    </div>
+  </div>
+</div>
+
+<!-- reduce flags sheet -->
+<div class="sheet" id="optSheet" hidden>
+  <div class="sheetcard">
+    <div class="sheethead">
+      <div><b>Reduce flags</b><div class="muted">Tell FlightLedger what is normal for you. It uses this to settle unclear digits - it never overwrites what you wrote without a reason.</div></div>
+      <button class="iconbtn" data-close>✕</button>
+    </div>
+    <label class="opt"><input type="checkbox" id="optSE"> <span><b>I fly single-engine airplanes only</b><br><small>Ignore the multi-engine column (instructor signatures often spill into it).</small></span></label>
+    <label class="opt"><input type="checkbox" id="optRows"> <span><b>Use flight rules</b><br><small>Single-engine time = total flight time; no column can be larger than the total.</small></span></label>
+    <label class="opt"><input type="checkbox" id="optQuiet"> <span><b>Don't ask about unsure text</b><br><small>Date, aircraft and route you're unsure of show as a grey guess and never block validation.</small></span></label>
+    <div class="fleet">
+      <b>Starting totals</b> <small class="muted">(the "previous totals" of this logbook's first page)</small>
+      <p class="muted" style="margin:4px 0 8px">Leave empty for a first logbook. If you carry hours from an older logbook, type them here once. Every total after that is calculated from your lines.</p>
+      <div class="chips" id="copyTotals"></div>
+      <div class="starttot" id="startTotals"></div>
+    </div>
+    <div class="fleet">
+      <b>Known fleet</b> <small class="muted">(turn off for pilots who fly many different aircraft)</small>
+      <label class="opt inline"><input type="checkbox" id="optFleet"> <span>Only aircraft from this list</span></label>
+      <div class="chips" id="fleetChips"></div>
+      <div class="editrow">
+        <input id="fleetInput" placeholder="Tail number, e.g. N161GT">
+        <input id="fleetModel" placeholder="Model, e.g. C172P">
+        <button class="chip" id="fleetAdd">Add</button>
+      </div>
+      <small class="muted">Saved with this logbook.</small>
+    </div>
+    <div class="sheetfoot">
+      <span class="grow"></span>
+      <button class="chip primary" id="optApply">Apply and re-check</button>
+    </div>
+  </div>
+</div>
+
+<!-- logbooks sheet -->
+<div class="sheet" id="booksSheet" hidden>
+  <div class="sheetcard">
+    <div class="sheethead"><b>Your logbooks</b><button class="iconbtn" data-close>✕</button></div>
+    <div id="booksList"></div>
+    <div class="sheetfoot wrap">
+      <button class="chip ghost" id="renameBtn">Rename</button>
+      <button class="chip ghost" id="exportBtn">Export CSV</button>
+      <button class="chip ghost" id="importBtn">Import PDF</button>
+      <span class="grow"></span>
+      <button class="chip primary" id="newBookBtn2">+ New logbook</button>
+    </div>
+    <div class="safebox" id="safeBox">
+      <b>🔒 Your data stays on this device</b>
+      <p class="muted" id="safeInfo">Nothing is sent anywhere. Keep a backup in Files or iCloud Drive, and use it to move to a new iPhone or iPad.</p>
+      <div class="sheetfoot wrap">
+        <button class="chip" id="backupBtn">⬇︎ Back up everything</button>
+        <button class="chip ghost" id="restoreBtn">Restore a backup</button>
+        <span class="grow"></span>
+        <button class="chip ghost danger" id="deleteBookBtn">Delete this logbook</button>
+      </div>
+      <p class="muted" id="demoLine"><button class="linkbtn inline" id="demoBtn2">Open the demo logbook</button></p>
+    </div>
+  </div>
+</div>
+
+<div class="installbar" id="installBar" hidden>
+  <img src="icons/icon-180.png" alt="">
+  <span>Tap <b>Share</b> <span class="shr">⬆︎</span> then <b>Add to Home Screen</b>: FlightLedger then works offline and keeps your logbook safe.</span>
+  <button class="iconbtn" id="installX">✕</button>
+</div>
+
+<div class="busy" id="busy" hidden><div class="spinner"></div><div id="busyText">Reading your pages…</div><div class="busysub" id="busySub"></div></div>
+<div class="toast" id="toast" hidden></div>
+<div class="boot" id="boot"><div class="spinner"></div></div>
+
+<input type="file" id="scanFile" accept="application/pdf,image/*" hidden>
+<input type="file" id="cameraFile" accept="image/*" capture="environment" hidden>
+<input type="file" id="iosScanFile" accept="application/pdf,image/*" hidden>
+<input type="file" id="pdfFile" accept="application/pdf" hidden>
+<input type="file" id="coverFile" accept="image/*" hidden>
+<input type="file" id="restoreFile" accept=".zip,application/zip" hidden>
+<script src="js/local.js"></script>
+<script src="js/ui/app.js"></script>
+<script src="js/ui/book.js"></script>
+<script src="js/ui/stats.js"></script>
+<script src="js/ui/progress.js"></script>
+<script src="js/ui/money.js"></script>
+</body>
+</html>

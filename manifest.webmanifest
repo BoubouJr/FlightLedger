@@ -1,0 +1,15 @@
+{
+  "name": "FlightLedger",
+  "short_name": "FlightLedger",
+  "description": "Your pilot logbook on your iPhone: scan it, track your FAA progress and what your training costs.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f1c2e",
+  "theme_color": "#0f1c2e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
