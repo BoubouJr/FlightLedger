@@ -68,7 +68,7 @@
         <p>Just looking? Open a sample student's logbook.</p>
         <button class="chip" id="demoBtn">✈︎ Try the demo logbook</button>
       </div>
-      <p class="how">Photograph both facing pages in one picture, or scan them with the iPhone scanner (Notes or Files) and import the PDF. Your pages are read and kept on this device only.</p>
+      <p class="how">Photograph both facing pages in one picture, page after page, or scan them with the iPhone scanner (Notes or Files) and import the PDF. Pages out of order? Their dates and running totals put them back in order, for you to confirm. Your pages are read and kept on this device only.</p>
     </div>
   </section>
 
@@ -120,13 +120,13 @@
     <div class="scanerr" id="ssErr" hidden></div>
     <button class="bigopt" id="ssScan">
       <span class="bi">📄</span>
-      <span><b>iPhone scanner</b><br><small id="ssScanSub">Sharpest result: scan in Files, then pick it here.</small></span>
+      <span><b>iPhone scanner</b><br><small id="ssScanSub">Sharpest result: scan one spread or many in a row in Files, then pick it here.</small></span>
     </button>
     <button class="bigopt" id="ssCamera">
       <span class="bi">📷</span>
-      <span><b>Take a photo</b><br><small>Book flat, both pages in the picture.</small></span>
+      <span><b>Take photos</b><br><small>Book flat, both pages in the picture. Page after page.</small></span>
     </button>
-    <button class="linkbtn" id="ssFile">or choose a file</button>
+    <button class="linkbtn" id="ssFile">or choose photos or PDFs (several at once)</button>
   </div>
 </div>
 
@@ -142,8 +142,40 @@
       <li>Hold the phone over the open book. Scan one spread or several in a row, then tap <b>Save</b>.</li>
       <li>Come back here and tap <b>Choose the scan</b>, then <b>Browse</b> and pick it.</li>
     </ol>
-    <p class="muted">Every spread in the scan becomes one page to check and validate. Choose <b>Color</b> or <b>Grayscale</b> in the scanner, not Black &amp; White.</p>
+    <p class="muted">Every spread in the scan becomes one page to check and validate. You can pick several scans at once: their order is then checked with the dates and running totals. Choose <b>Color</b> or <b>Grayscale</b> in the scanner, not Black &amp; White.</p>
     <div class="sheetfoot"><span class="grow"></span><button class="chip primary" id="setupDone">Choose the scan</button></div>
+  </div>
+</div>
+
+<!-- photos page after page -->
+<div class="sheet" id="nextSheet" data-modal hidden>
+  <div class="sheetcard">
+    <div class="sheethead">
+      <div><b id="nsTitle">Page read</b><div class="muted" id="nsSub"></div></div>
+      <button class="iconbtn" id="nsClose">✕</button>
+    </div>
+    <button class="bigopt" id="nsNext">
+      <span class="bi">📷</span>
+      <span><b>Next page</b><br><small>Turn the page, then take the next photo.</small></span>
+    </button>
+    <div class="sheetfoot"><span class="grow"></span><button class="chip primary" id="nsDone">Done</button></div>
+  </div>
+</div>
+
+<!-- the order of the pages, checked before going through them -->
+<div class="sheet" id="orderSheet" data-modal hidden>
+  <div class="sheetcard">
+    <div class="sheethead">
+      <div><b>Check the order of the pages</b><div class="muted" id="osSub"></div></div>
+      <button class="iconbtn" id="osClose">✕</button>
+    </div>
+    <div class="osnote" id="osNote"></div>
+    <ol class="oslist" id="osList"></ol>
+    <div class="sheetfoot">
+      <button class="chip ghost" id="osScan">Keep as scanned</button>
+      <span class="grow"></span>
+      <button class="chip primary" id="osOk">This order is right</button>
+    </div>
   </div>
 </div>
 
@@ -282,6 +314,7 @@
       <button class="chip ghost" id="renameBtn">Rename</button>
       <button class="chip ghost" id="exportBtn">Export CSV</button>
       <button class="chip ghost" id="importBtn">Import PDF</button>
+      <button class="chip ghost" id="orderBtn">Order of pages</button>
       <span class="grow"></span>
       <button class="chip primary" id="newBookBtn2">+ New logbook</button>
     </div>
@@ -309,10 +342,10 @@
 <div class="toast" id="toast" hidden></div>
 <div class="boot" id="boot"><div class="spinner"></div></div>
 
-<input type="file" id="scanFile" accept="application/pdf,image/*" hidden>
+<input type="file" id="scanFile" accept="application/pdf,image/*" multiple hidden>
 <input type="file" id="cameraFile" accept="image/*" capture="environment" hidden>
-<input type="file" id="iosScanFile" accept="application/pdf,image/*" hidden>
-<input type="file" id="pdfFile" accept="application/pdf" hidden>
+<input type="file" id="iosScanFile" accept="application/pdf,image/*" multiple hidden>
+<input type="file" id="pdfFile" accept="application/pdf" multiple hidden>
 <input type="file" id="coverFile" accept="image/*" hidden>
 <input type="file" id="restoreFile" accept=".zip,application/zip" hidden>
 <script src="js/local.js"></script>
